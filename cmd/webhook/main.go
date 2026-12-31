@@ -189,10 +189,13 @@ func main() {
 		})
 
 		/* start serving */
+		// IdleTimeout must be longer than the 90 seconds after which kube-apiserver closes idle connections,
+		// so that it never reuses a connection that is being closed here. It defaults to ReadTimeout.
 		httpServer = &http.Server{
 			Addr:              fmt.Sprintf("%s:%d", *address, *port),
 			ReadTimeout:       5 * time.Second,
 			WriteTimeout:      10 * time.Second,
+			IdleTimeout:       120 * time.Second,
 			MaxHeaderBytes:    1 << 20,
 			ReadHeaderTimeout: 1 * time.Second,
 			TLSConfig: &tls.Config{
